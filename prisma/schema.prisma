@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String    @id @default(uuid())
+  email      String    @unique
+  phone      String    @unique
+  password   String
+  name       String?
+  credits    Int       @default(5)
+  isVerified Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  plan       Plan      @default(FREE)
+  captions   Caption[]
+}
+
+model VerificationToken {
+  id         String   @id @default(uuid())
+  identifier String
+  code       String
+  expires    DateTime
+
+  @@unique([identifier, code])
+}
+
+model Caption {
+  id        Int      @id @default(autoincrement())
+  text      String
+  tone      String
+  userId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+enum Plan {
+  FREE
+  PRO
+  BUSINESS
+}
